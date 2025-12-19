@@ -1,5 +1,5 @@
 from pgzero.keyboard import keys
-import pygame
+from pgzero.actor import Actor
 
 # =========================
 # CONFIGURAÇÕES
@@ -10,8 +10,9 @@ SCREEN_HEIGHT = 480
 # =========================
 # IMAGEM DO MANUAL
 # =========================
-manual_image = pygame.image.load("images/manual.png").convert_alpha()
-manual_image = pygame.transform.scale(manual_image, (SCREEN_WIDTH, SCREEN_HEIGHT))
+# Certifique-se de que o arquivo esteja em minúsculas: "images/manual.png"
+manual_actor = Actor("manual")  # nome do arquivo sem extensão
+manual_actor.pos = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
 
 # =========================
 # DRAW
@@ -19,8 +20,10 @@ manual_image = pygame.transform.scale(manual_image, (SCREEN_WIDTH, SCREEN_HEIGHT
 def draw_manual(screen):
     screen.clear()
 
-    screen.surface.blit(manual_image, (0, 0))
+    # Desenha a imagem do manual centralizada
+    manual_actor.draw()
 
+    # Texto de instrução
     screen.draw.text(
         "Pressione ESPAÇO para voltar ao menu",
         center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT - 25),

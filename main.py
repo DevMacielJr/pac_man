@@ -1,16 +1,15 @@
 import pgzrun
-import pygame
+from pgzero.keyboard import keys
+from pgzero.actor import Actor
+from pgzero import music
 
 from telas.menu import draw_menu, update_menu, click_menu
 from telas.fase1 import draw_fase1, update_fase1, hero, hero_speed
 from telas.fase2 import draw_fase2, update_fase2
 from telas.game_over import draw_game_over, update_game_over
 from telas.win import draw_win, update_win
-
 from telas.manual import draw_manual, update_manual
 from telas.creditos import draw_creditos, update_creditos
-
-from pgzero.keyboard import keys
 
 # =========================
 # CONFIGURAÇÕES DA JANELA
@@ -30,6 +29,33 @@ mouse_pos = (0, 0)
 # =========================
 hero_dx = 0
 hero_dy = 0
+
+# =========================
+# MÚSICA DE FUNDO
+# =========================
+music_muted = False  # Estado da música
+
+# Toca a música de fundo em loop
+music.play("bg_music")  # arquivo em "music/bg_music.ogg" preferencialmente
+
+def toggle_music():
+    """Alterna entre mudo e volume normal."""
+    global music_muted
+    if music_muted:
+        music.unpause()
+        music_muted = False
+    else:
+        music.pause()
+        music_muted = True
+
+# =========================
+# Botão de mute/desmute
+# =========================
+# Usa Actor do PgZero
+music_on_img = Actor("musicon")    # arquivo "images/musicOn.png"
+music_off_img = Actor("musicoff")  # arquivo "images/musicOff.png"
+music_on_img.pos = (WIDTH - 35, HEIGHT - 35)   # canto inferior direito
+music_off_img.pos = (WIDTH - 35, HEIGHT - 35)
 
 # =========================
 # EVENTOS DE MOUSE
@@ -64,10 +90,8 @@ def on_mouse_down(pos):
     # -------------------
     # Clique no botão de mute (canto inferior direito)
     # -------------------
-    # Considerando imagem de 50x50 pixels
     if WIDTH - 60 <= pos[0] <= WIDTH - 10 and HEIGHT - 60 <= pos[1] <= HEIGHT - 10:
         toggle_music()
-
 
 # =========================
 # TECLADO
@@ -141,32 +165,6 @@ def update():
         update_creditos()
 
 # =========================
-# MÚSICA DE FUNDO
-# =========================
-music_muted = False  # Estado da música
-
-pygame.mixer.init()  # Inicializa o mixer do pygame
-pygame.mixer.music.load("music/bg_music.mp3")
-pygame.mixer.music.set_volume(0.5)  # Volume de 0.0 a 1.0
-pygame.mixer.music.play(-1)  # -1 faz a música tocar em loop
-
-# Carrega imagens de mute/desmute
-music_on_img = pygame.image.load("images/musicOn.png").convert_alpha()
-music_off_img = pygame.image.load("images/musicOff.png").convert_alpha()
-music_on_img = pygame.transform.scale(music_on_img, (50, 50))
-music_off_img = pygame.transform.scale(music_off_img, (50, 50))
-
-def toggle_music():
-    """Alterna entre mudo e volume normal."""
-    global music_muted
-    if music_muted:
-        pygame.mixer.music.set_volume(0.5)  # Volta o volume original
-        music_muted = False
-    else:
-        pygame.mixer.music.set_volume(0)    # Volume 0 = mudo
-        music_muted = True
-
-# =========================
 # DRAW
 # =========================
 def draw():
@@ -189,9 +187,9 @@ def draw():
 
     # Botão de mute/desmute (canto inferior direito)
     if music_muted:
-        screen.surface.blit(music_off_img, (WIDTH - 60, HEIGHT - 60))
+        music_off_img.draw()
     else:
-        screen.surface.blit(music_on_img, (WIDTH - 60, HEIGHT - 60))
+        music_on_img.draw()
 
 # =========================
 # START
